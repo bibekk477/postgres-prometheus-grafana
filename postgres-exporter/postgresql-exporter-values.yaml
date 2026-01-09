@@ -1,0 +1,30 @@
+# PostgreSQL Exporter Helm Values
+config:
+  ## The datasource properties on config are passed through helm tpl function.
+  ## ref: https://helm.sh/docs/developing_charts/#using-the-tpl-function
+  datasource:
+    # Specify one of both datasource or datasourceSecret
+    host: "postgresql.database-monitoring.svc.cluster.local" # incase exporter isn't in same namespace as postgres instance
+    port: "5432"
+    userSecret:
+      # Secret name
+      name: "postgresql-secret"
+      # User key inside secret
+      key: "POSTGRES_USER"
+    # Only one of password, passwordFile, passwordSecret and pgpassfile can be specified
+    passwordSecret:
+      # Secret name
+      name: "postgresql-secret"
+      # Password key inside secret
+      key: "POSTGRES_PASSWORD"
+
+serviceMonitor:
+  # When set true then use a ServiceMonitor to configure scraping
+  enabled: true
+  # Specify the API version for the ServiceMonitor
+  apiVersion: "monitoring.coreos.com/v1"
+  # Set the namespace the ServiceMonitor should be deployed
+  # namespace: monitoring
+  # Set labels for the ServiceMonitor, use this to define your scrape label for Prometheus Operator
+  labels:
+    release: prometheus
